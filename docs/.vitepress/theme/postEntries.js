@@ -1,10 +1,9 @@
-// File identifiers stay stable when chronological display order changes.
-export function archiveEntries(groups, details = {}) {
-  return groups.flatMap((group, groupIndex) => group.items.map((post, index) => ({
+// Keep the newest dated posts first; preserve sidebar order for equal dates.
+export function postEntries(groups, details = {}) {
+  return groups.flatMap(group => group.items.map(post => ({
     ...post,
     category: group.text,
     date: details[post.link]?.date || '',
-    id: `${String(groupIndex + 1).padStart(2, '0')}.${String(index + 1).padStart(2, '0')}`,
   }))).sort((a, b) => {
     const time = post => {
       const timestamp = Date.parse(post.date)

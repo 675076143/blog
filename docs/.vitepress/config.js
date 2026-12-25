@@ -23,39 +23,26 @@ const posts = [
 ];
 
 export default {
-  vite: {
-    plugins: [{
-      name: 'giscus-theme-cors',
-      configureServer(server) {
-        server.middlewares.use((req, res, next) => {
-          if (/^\/giscus\/archive-(light|dark)\.css(?:\?|$)/.test(req.url || '')) {
-            res.setHeader('Access-Control-Allow-Origin', '*');
-          }
-          next();
-        });
-      },
-    }],
-  },
-  title: "Robin · 私人档案",
+  title: "Overengineering",
   description: "Linux、后端工程与折腾记录",
   lang: "zh-CN",
-  head: [["script", {}, "(()=>{let t='archive';try{const a=['archive','minecraft','terminal','mario','zelda','tiga'];const q=new URLSearchParams(location.search).get('theme');const s=localStorage.getItem('blog-theme');t=a.includes(q)?q:a.includes(s)?s:t}catch(e){}document.documentElement.dataset.blogTheme=t})()"]],
+  appearance: 'dark',
   lastUpdated: true,
   cleanUrls: true,
   themeConfig: {
-    siteTitle: "ROBIN",
+    search: { provider: "local", options: { locales: { root: { translations: { button: { buttonText: "搜索", buttonAriaLabel: "搜索文章" }, modal: { noResultsText: "没有找到相关记录", resetButtonTitle: "清空搜索", footer: { selectText: "选择", navigateText: "切换", closeText: "关闭" } } } } } } },
+    siteTitle: "Overengineering",
     nav: [
-      { text: "HOME", link: "/" },
-      { text: "BLOG", link: "/programming/gei-llm-jian-yi-ge-zhi-shi-ku" },
-      { text: "ABOUT", link: "/about" },
+      { text: "文章", link: "/#posts" },
+      { text: "关于", link: "/about" },
     ],
-    outline: { label: "本页索引", level: [2, 3] },
+    outline: { label: "本页目录", level: [2, 3] },
     lastUpdatedText: "最后更新",
     docFooter: { prev: "上一条记录", next: "下一条记录" },
     returnToTopLabel: "返回顶部",
     sidebarMenuLabel: "文章目录",
     darkModeSwitchLabel: "切换配色",
-    sidebar: [
+    collections: [
       {
         text: "World",
         collapsed: false,

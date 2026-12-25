@@ -1,6 +1,4 @@
-# PLAYER PROFILE
-
-> ID: ROBIN · CLASS: BUILDER · STATUS: ONLINE
+# 关于 Robin
 
 这里记录我在 Linux、后端工程和自托管领域的真实实践。
 
