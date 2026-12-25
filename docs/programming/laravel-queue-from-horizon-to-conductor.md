@@ -4,7 +4,7 @@ date: 2026-12-25
 
 # 从 117 GiB 到 10.6 GiB：我们为什么拆出 worker2，又把它撤掉了
 
-2024 年 11 月，群里有同事问，新加一个关键词扫描的 Job，应该配在 `horizon.php` 还是 `horizon.2.php`？
+2024 年 11 月，群里有同事问，新加一个定时扫描的 Job，应该配在 `horizon.php` 还是 `horizon.2.php`？
 
 当时我们已经把 Laravel 的队列消费者拆成了两组。选哪一组，要先估算任务量和内存占用，还得知道线上各跑了几个 Pod。因为他只想让一个进程消费，连以后会不会扩容都得提前问清楚。
 
@@ -16,21 +16,35 @@ date: 2026-12-25
 
 ## 当时为什么要拆 worker2
 
-项目最早只有一个 `worker`，也就是后来大家说的 `worker1`。通知、导入、导出、物流跟踪等队列都在同一个 Deployment 里。
+项目最早只有一个 `worker`，也就是后来大家说的 `worker1`。通知、导入、导出、数据同步等队列都在同一个 Deployment 里。
 
 ![原组扩容会复制整套配置](../assets/laravel-queue-from-horizon-to-conductor/worker-single.svg)
 
 在拆出 `worker2` 之前，我们先试过给原来的 `worker` 增加副本。
 
-2023 年 9 月 8 日，群里发过一份《中控队列使用情况.xlsx》。当时的方案是把 `wshop` 和 `store` 每个 Pod 的进程上限分别从 32 调到 12，`logistic-channel-data` 从 12 调到 4。原来一个 Pod 改成常驻三个，再通过 Pod 反亲和性把它们分散到不同节点。
+2023 年 9 月 8 日，我们统计过一次队列消费者的内存占用。原表有 38 个分组，记录了 158 条进程内存明细。把每组的明细重新相加，都能和表里的小计对上。下面按占用从高到低排列，分组名已匿名化。
 
-拿 `wshop` 举个例子。原来最多 32 个进程，改完是 12 × 3 = 36 个。单个 Pod 需要启动的进程少了，整个集群允许启动的进程反而多了 4 个。
+| 消费分组 | 进程明细条数 | 内存合计（原表单位 m） | 占比 |
+| --- | ---: | ---: | ---: |
+| A | 33 | 5,048 | 26.8% |
+| B | 16 | 1,707 | 9.1% |
+| C | 13 | 1,402 | 7.4% |
+| 其余 35 组 | 96 | 10,675 | 56.7% |
+| 合计 | 158 | 18,832 | 100% |
 
-同一天的 Git 记录也能对上。副本数从 1 改到 3，单容器内存上限从 16 GiB 降到 8 GiB，过了两个多小时又调到 12 GiB。
+当时主要看前三组，它们合计占了 43.3%。现在回头看，另外一个数字也很有意思。排名最后的 31 组，每组只有两条进程记录，内存合计却占了 35.3%。只看单个分组，很容易忽略这部分开销。
 
-2024 年 8 月 14 日，有同事反馈，店铺支付方式、主域名和主题的同步任务跑了两个小时还没跑完。当时有人提议优化这几个 Job，我又把前一年那份表翻了出来。单个任务慢可以改代码，但队列越来越多，所有消费者放在同一个 Pod 里，申请的资源也越来越多，每次发布都要等很久。
+这份表只有一次采样，没记录进程的忙闲状态。进程明细条数和 Horizon 配置的进程上限是两回事。表里也没有注明内存采集方式，所以这里保留原单位，不拿它和后面的容器监控数据直接比较。
 
-这次我们决定把一部分队列单独部署。9 月 11 日合入主线的改动增加了 `horizon.2.php` 和 `worker2`，把导入、导出、物流跟踪等任务分出去，同时把原来 `worker` 的内存上限从 16 GiB 调到 8 GiB。
+对照当天的 Git 提交，我们把 A、B 两组每个 Pod 的进程上限从 32 调到 12，C 组从 12 调到 4。副本数从 1 改成 3，再用 Pod 反亲和性把它们分散到不同节点。
+
+拿 A 组举例。原来最多 32 个进程，改完是 12 × 3 = 36 个。单个 Pod 需要启动的进程少了，整个集群允许启动的进程反而多了 4 个。
+
+同一天，单容器内存上限从 16 GiB 降到 8 GiB，过了两个多小时又调到 12 GiB。
+
+2024 年 8 月 14 日，有同事反馈，一批配置同步任务跑了两个小时还没跑完。当时有人提议优化这几个 Job，我又把前一年那份表翻了出来。单个任务慢可以改代码，但队列越来越多，所有消费者放在同一个 Pod 里，申请的资源也越来越多，每次发布都要等很久。
+
+这次我们决定把一部分队列单独部署。9 月 11 日合入主线的改动增加了 `horizon.2.php` 和 `worker2`，把导入、导出、数据同步等任务分出去，同时把原来 `worker` 的内存上限从 16 GiB 调到 8 GiB。
 
 ![通知留在原组，导出等任务迁入 worker2](../assets/laravel-queue-from-horizon-to-conductor/worker-split.svg)
 
@@ -82,15 +96,15 @@ date: 2026-12-25
 | `io` | 主要时间花在等待外部响应的任务 |
 | `critical` | 需要单独保障消费能力的关键任务 |
 
-例如同步商品时交给调度器选择，已知耗时比较长的导出直接投递到 `long-running`。
+例如同步数据时交给调度器选择，已知耗时比较长的导出直接投递到 `long-running`。
 
 ```php
 use Robin6750\LaravelConductor\Services\QueueSmartDispatch;
 
-QueueSmartDispatch::dispatch(new SyncCatalog($storeId));
+QueueSmartDispatch::dispatch(new SyncData($tenantId));
 
 QueueSmartDispatch::dispatch(
-    new ExportCatalog($storeId),
+    new ExportReport($tenantId),
     'long-running',
 );
 ```
@@ -155,30 +169,30 @@ parent::start($supervisor);
 
 ### maxProcesses 设成 1 也可能并发执行
 
-回到开头那个关键词扫描的例子。假设给这个队列设了 `maxProcesses = 1`，能保证同一时间只有一个任务在跑吗？
+回到开头那个定时扫描的例子。假设给这个队列设了 `maxProcesses = 1`，能保证同一时间只有一个任务在跑吗？
 
 当时群里提到，`worker` 跑了 1 个 Pod，`worker2` 跑了 3 个。把 `maxProcesses` 设成 1，放在前者里恰好只有一个进程，放在后者里就可能有三个。以后只要调整副本数，这个假设就不成立了。
 
-后来我们在店铺配置更新上也遇到了这个问题。给专用队列设了 `maxProcesses = 1`，Pod 扩容后，同一家店的两次更新仍可能被不同进程同时执行。
+后来我们在租户配置更新上也遇到了这个问题。给专用队列设了 `maxProcesses = 1`，Pod 扩容后，同一租户的两次更新仍可能被不同进程同时执行。
 
-我们需要的是同一家店串行，不同店铺仍能并行。后来把这个约束放到了投递层。
+我们需要的是同一租户串行，不同租户仍能并行。后来把这个约束放到了投递层。
 
 ```php
-$key = "store-config:{$storeId}";
+$key = "tenant-config:{$tenantId}";
 
 QueueSmartDispatch::dispatchOrdered([
-    new PrepareConfig($storeId),
-    new ApplyConfig($storeId),
-    new NotifyStore($storeId),
+    new PrepareConfig($tenantId),
+    new ApplyConfig($tenantId),
+    new NotifyTenant($tenantId),
 ], key: $key);
 
 QueueSmartDispatch::dispatchOrdered(
-    new ReconcileConfig($storeId),
+    new ReconcileConfig($tenantId),
     key: $key,
 );
 ```
 
-这里有两个不同的需求。第一组里 `ApplyConfig` 最终失败，后面的 `NotifyStore` 要跳过。第二次投递的 `ReconcileConfig` 只需要等前一组结束，即使配置更新失败也要执行。单纯限制进程数表达不了这两种关系。
+这里有两个不同的需求。第一组里 `ApplyConfig` 最终失败，后面的 `NotifyTenant` 要跳过。第二次投递的 `ReconcileConfig` 只需要等前一组结束，即使配置更新失败也要执行。单纯限制进程数表达不了这两种关系。
 
 ## smart-worker 也有启动问题
 
@@ -222,7 +236,7 @@ Pod 数量和 Pod 内的进程数可以分别调整。下面这张图里，Pod �
 
 12 月 18 日群里还提到一个问题。有些 Job 先投递到 Redis，等消费者执行 `handle()` 时才判断有没有事情要做。即使最后直接 `return`，消息也已经序列化、入队、出队了。
 
-这次迁移期间我们也清理了重复投递。两个周三相比，成功消费记录少了 35.8%。按每万条成功记录折算，CPU 开销从约 1,971 核秒降到 600 核秒。任务构成也变了，16 日商品导出占了三分之一以上，23 日已经排不进前四。
+这次迁移期间我们也清理了重复投递。两个周三相比，成功消费记录少了 35.8%。按每万条成功记录折算，CPU 开销从约 1,971 核秒降到 600 核秒。任务构成也变了，16 日一类导出任务占了三分之一以上，23 日已经排不进前四。
 
 所以 91% 是这次整体改造前后的差值。换一个项目接入 Conductor，不能直接套用这个比例。
 
@@ -257,11 +271,11 @@ Pod 数量和 Pod 内的进程数可以分别调整。下面这张图里，Pod �
 
 12 月 24 日又看了下通知队列。这部分优化发生在上面的资源对比之后。
 
-我们发现一类店铺整改通知，**执行 P95 只有 914 毫秒，排队 P95 却有 126 秒**。把就绪时间按秒分组才发现，整整一天的任务集中在 22 个不同的秒里到达。平时队列很安静，一到发送时间就堆起一批。
+我们发现一类批量通知，**执行 P95 只有 914 毫秒，排队 P95 却有 126 秒**。把就绪时间按秒分组才发现，整整一天的任务集中在 22 个不同的秒里到达。平时队列很安静，一到发送时间就堆起一批。
 
-这类任务的大部分时间都花在等 HTTP 响应上。不同店铺之间没有依赖，能不能让同一个 PHP 进程在等待期间处理其他店铺的通知？
+这类任务的大部分时间都花在等 HTTP 响应上。不同租户之间没有依赖，能不能让同一个 PHP 进程在等待期间处理其他租户的通知？
 
-![四家店的通知依次等待和重叠等待](../assets/laravel-queue-from-horizon-to-conductor/coroutine-timeline.svg)
+![四个租户的通知依次等待和重叠等待](../assets/laravel-queue-from-horizon-to-conductor/coroutine-timeline.svg)
 
 我们给两类通知 Job 增加了一个标记接口。下面是简化后的例子，业务服务沿用同步写法。
 
@@ -272,24 +286,24 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Robin6750\LaravelConductor\CoroutineSafe;
 use Robin6750\LaravelConductor\Services\QueueSmartDispatch;
 
-final class SendStoreNotice implements ShouldQueue, CoroutineSafe
+final class SendTenantNotice implements ShouldQueue, CoroutineSafe
 {
     use Batchable, Queueable;
 
     public int $timeout = 20;
     public int $tries = 2;
 
-    public function __construct(public int $storeId) {}
+    public function __construct(public int $tenantId) {}
 
-    public function handle(StoreNoticeService $notices): void
+    public function handle(TenantNoticeService $notices): void
     {
-        $notices->sendForStore($this->storeId);
+        $notices->sendForTenant($this->tenantId);
     }
 }
 
 QueueSmartDispatch::batch([
-    new SendStoreNotice(101),
-    new SendStoreNotice(102),
+    new SendTenantNotice(101),
+    new SendTenantNotice(102),
 ])->dispatch();
 ```
 
@@ -301,11 +315,11 @@ QueueSmartDispatch::batch([
 
 进入 `io` 后还有一次判断。[消费者](https://github.com/675076143/Laravel-Conductor/blob/v1.12.0/src/Queue/IoWorker.php)只连续领取队头同类、同超时且满足条件的独立消息，默认最多四条。碰到不匹配的消息就停下，留给下一次消费。普通 HTTP 模式下，如果只拿到一条，就按原来的方式执行。
 
-四条消息仍各自保留 UUID、确认和重试次数。某一家店请求失败，其他已成功的消息可以各自确认。进程崩溃后，尚未确认的消息仍可能重放，所以涉及外部写入的操作还需要幂等保护。
+四条消息仍各自保留 UUID、确认和重试次数。某个租户请求失败，其他已成功的消息可以各自确认。进程崩溃后，尚未确认的消息仍可能重放，所以涉及外部写入的操作还需要幂等保护。
 
 ### 怎么确认协程真的生效了
 
-第一次看到两条店铺令牌刷新日志，执行时间重叠，PID 也都是 18。我以为已经并发了，仔细一看，两个 Pod 名不一样。
+第一次看到两条租户令牌刷新日志，执行时间重叠，PID 也都是 18。我以为已经并发了，仔细一看，两个 Pod 名不一样。
 
 后来改成同时按 Pod、容器和 PID 分组，再看每个 Job 的开始和结束时间。两类通知在生产环境里都观察到了同一进程同时执行 4 个 Job。这个数据只能证明任务有重叠，不能说明吞吐量就提高了 4 倍。
 
@@ -318,13 +332,13 @@ QueueSmartDispatch::batch([
 
 这次[本地实验](https://github.com/675076143/Laravel-Conductor/blob/v1.12.0/tests/coroutine-jobs.php)的吞吐达到原来的 **2.67 倍**。线上实际观察到的是任务重叠，生产提速幅度还需要在相近批量和负载下单独比较。
 
-相比基准测试，我更在意另一个用例。我们让四家模拟店铺的响应倒序返回，再让其中一家先返回 401。测试保留真实 HTTP 客户端和中间件，模拟外部传输与写库。我们逐一核对请求域名、令牌、消息体和通知记录，并确认只有收到 401 的那家店刷新令牌重试。
+相比基准测试，我更在意另一个用例。我们让四个模拟租户的响应倒序返回，再让其中一个先返回 401。测试保留真实 HTTP 客户端和中间件，模拟外部传输与写库。我们逐一核对请求域名、令牌、消息体和通知记录，并确认只有收到 401 的那个租户刷新令牌重试。
 
 ## 总结
 
 这次最费时间的是确认哪些旧队列可以安全下线。SmartQueue 已经运行了一年，直到专用队列陆续停掉，内存占用才明显降下来。
 
-以后再加一个 Job，我会先看它能不能用现有的队列。如果只是要求同一家店的操作按顺序执行，就按店铺 ID 串行。如果确实有独立的超时、内存或优先级要求，再考虑单独分配进程。
+以后再加一个 Job，我会先看它能不能用现有的队列。如果只是要求同一租户的操作按顺序执行，就按租户 ID 串行。如果确实有独立的超时、内存或优先级要求，再考虑单独分配进程。
 
 ---
 
