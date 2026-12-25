@@ -1,5 +1,5 @@
 const posts = [
-  { text: "从 117 GiB 到 10.6 GiB：我们为什么拆出 worker2，又把它撤掉了", link: "/programming/laravel-queue-from-horizon-to-conductor" },
+  { text: "🚀 从 Laravel Horizon 到 Conductor：队列消费者的平均内存占用降低了 91%", link: "/programming/laravel-queue-from-horizon-to-conductor" },
   { text: "用 Rust 构建本地实时游戏翻译器", link: "/programming/rust-game-translate" },
   { text: "Laravel Octane 接口性能优化实录", link: "/programming/laravel-octane-api-xing-neng-you-hua-shi-lu" },
   { text: "GitLab CI 流水线优化实录", link: "/programming/gitlab-ci-pipeline-you-hua-shi-lu" },

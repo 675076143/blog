@@ -2,7 +2,7 @@
 date: 2026-12-25
 ---
 
-# 从 117 GiB 到 10.6 GiB：我们为什么拆出 worker2，又把它撤掉了
+# 🚀 从 Laravel Horizon 到 Conductor：队列消费者的平均内存占用降低了 91%
 
 2023 年，我们的 Laravel 项目只有一组队列消费者。为了降低单个 Pod 的内存压力，我们把消费者分散到三个 Pod 上。第二年，又把导入、导出等耗时任务拆出去，单独部署了 `worker2`。
 
@@ -156,7 +156,7 @@ parent::start($supervisor);
 
 `minProcesses` 是每个进程池的最小进程数，所以这里还要乘以进程池数量。后续自动扩容仍然使用原来的上限。这个改法依赖当时版本的[启动流程](https://github.com/laravel/horizon/blob/v5.22.1/src/Supervisor.php)，升级 Horizon 时要重新确认。
 
-## 迁移时碰到的两个问题
+## 🛠️ 迁移时碰到的两个问题
 
 ### 队列长度为 0，还能不能删
 
@@ -214,7 +214,7 @@ Pod 数量和 Pod 内的进程数可以分别调整。下面这张图里，Pod �
 
 图中数据取自 [Conductor 示例面板](https://github.com/675076143/Laravel-Conductor/blob/v1.12.0/docs/screenshots/cluster.png)，每个单元格表示当前进程数和配置上限。下文的资源数据取自生产环境。
 
-## 实际减少了多少内存占用
+## 📊 实际减少了多少内存占用
 
 12 月 18 日下线 `worker2`，22 日迁完 `worker1` 最后的默认队列，移除 Horizon。23 日由 Conductor 接管 Pod 内的进程管理。
 

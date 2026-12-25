@@ -31,12 +31,12 @@ const height = value => value * 1.32
     <section v-if="!category && !expanded" class="feature">
       <a :href="featured.link">
         <small>2026.12.25　 /　 Laravel</small>
-        <h2>从 117 GiB 到 10.6 GiB</h2>
-        <p>我们为什么拆出 worker2，又把它撤掉了？</p>
+        <h2>🚀 从 Laravel Horizon 到 Conductor</h2>
+        <p>队列消费者的平均内存占用降低了 91%</p>
         <span>阅读文章 <i>→</i></span>
       </a>
       <figure @mouseleave="focus=7">
-        <svg viewBox="0 0 420 268" aria-label="12 月 16 至 23 日每日平均工作集内存" role="group">
+        <svg viewBox="0 0 420 268" aria-label="12 月 16 至 23 日每日平均内存占用" role="group">
           <defs>
             <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
             <mask id="grid"><rect width="420" height="268" fill="url(#fade)"/></mask>
@@ -53,7 +53,7 @@ const height = value => value * 1.32
           </g>
           <text x="390" y="46" text-anchor="end">12.{{16+focus}}　/　{{memory[focus].toFixed(1)}} GiB</text>
         </svg>
-        <figcaption>每日平均工作集内存 · 12 月 16–23 日</figcaption>
+        <figcaption>每日平均内存占用 · 12 月 16–23 日</figcaption>
       </figure>
     </section>
     <a class="row" v-for="post in visible" :key="post.link" :href="post.link">
