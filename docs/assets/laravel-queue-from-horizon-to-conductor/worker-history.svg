@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="590" viewBox="0 0 1120 590" font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif"><title>九天内三组消费者的工作集内存变化</title><rect width="1120" height="590" fill="#fff" rx="18"/>
+<text x="36" y="48" font-size="28" fill="#172c45" font-weight="700" text-anchor="start">从三组消费者并行，到只保留共享组</text>
+<text x="36" y="83" font-size="16" fill="#46566d" font-weight="400" text-anchor="start">2026 年 12 月   /   每日 09:00–21:00 平均工作集（GiB）</text>
+<rect x="662" y="65" width="16" height="16" rx="3" fill="#536d96"/>
+<text x="685" y="79" font-size="16" fill="#46566d" font-weight="400" text-anchor="start">worker1</text>
+<rect x="798" y="65" width="16" height="16" rx="3" fill="#e2aa52"/>
+<text x="821" y="79" font-size="16" fill="#46566d" font-weight="400" text-anchor="start">worker2</text>
+<rect x="934" y="65" width="16" height="16" rx="3" fill="#009787"/>
+<text x="957" y="79" font-size="16" fill="#46566d" font-weight="400" text-anchor="start">smart-worker</text>
+<text x="65" y="449.0" font-size="14" fill="#46566d" font-weight="400" text-anchor="end">0</text>
+<path d="M80 444.0H1080" stroke="#e5eaf1"/>
+<text x="65" y="372.5" font-size="14" fill="#46566d" font-weight="400" text-anchor="end">30</text>
+<path d="M80 367.5H1080" stroke="#e5eaf1"/>
+<text x="65" y="296.0" font-size="14" fill="#46566d" font-weight="400" text-anchor="end">60</text>
+<path d="M80 291.0H1080" stroke="#e5eaf1"/>
+<text x="65" y="219.50000000000003" font-size="14" fill="#46566d" font-weight="400" text-anchor="end">90</text>
+<path d="M80 214.50000000000003H1080" stroke="#e5eaf1"/>
+<text x="65" y="143.0" font-size="14" fill="#46566d" font-weight="400" text-anchor="end">120</text>
+<path d="M80 138.0H1080" stroke="#e5eaf1"/>
+<rect x="106" y="404.524725" width="64" height="39.475274999999996" fill="#009787"/>
+<rect x="106" y="322.204095" width="64" height="82.32063" fill="#e2aa52"/>
+<rect x="106" y="145.06528500000002" width="64" height="177.13880999999998" fill="#536d96"/>
+<text x="138" y="135.06528500000002" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">117.2</text>
+<text x="138" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">16 日</text>
+<rect x="216" y="410.78421000000003" width="64" height="33.21579" fill="#009787"/>
+<rect x="216" y="331.64929500000005" width="64" height="79.13491499999999" fill="#e2aa52"/>
+<rect x="216" y="197.87349000000006" width="64" height="133.775805" fill="#536d96"/>
+<text x="248" y="187.87349000000006" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">96.5</text>
+<text x="248" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">17 日</text>
+<rect x="326" y="420.08253" width="64" height="23.917469999999998" fill="#009787"/>
+<rect x="326" y="388.15908" width="64" height="31.92345" fill="#e2aa52"/>
+<rect x="326" y="330.14607" width="64" height="58.013009999999994" fill="#536d96"/>
+<text x="358" y="320.14607" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">44.6</text>
+<text x="358" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">18 日</text>
+<rect x="436" y="401.65623" width="64" height="42.34377" fill="#009787"/>
+<rect x="436" y="401.65623" width="64" height="0.0" fill="#e2aa52"/>
+<rect x="436" y="380.32344" width="64" height="21.33279" fill="#536d96"/>
+<text x="468" y="370.32344" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">25.0</text>
+<text x="468" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">19 日</text>
+<rect x="546" y="402.22743" width="64" height="41.772569999999995" fill="#009787"/>
+<rect x="546" y="402.22743" width="64" height="0.0" fill="#e2aa52"/>
+<rect x="546" y="381.06855" width="64" height="21.158879999999996" fill="#536d96"/>
+<text x="578" y="371.06855" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">24.7</text>
+<text x="578" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">20 日</text>
+<rect x="656" y="415.84086" width="64" height="28.159139999999997" fill="#009787"/>
+<rect x="656" y="415.84086" width="64" height="0.0" fill="#e2aa52"/>
+<rect x="656" y="399.015705" width="64" height="16.825155" fill="#536d96"/>
+<text x="688" y="389.015705" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">17.6</text>
+<text x="688" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">21 日</text>
+<rect x="766" y="405.369795" width="64" height="38.630205" fill="#009787"/>
+<rect x="766" y="405.369795" width="64" height="0.0" fill="#e2aa52"/>
+<rect x="766" y="400.283565" width="64" height="5.08623" fill="#536d96"/>
+<text x="798" y="390.283565" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">17.1</text>
+<text x="798" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">22 日</text>
+<rect x="876" y="417.081945" width="64" height="26.918055" fill="#009787"/>
+<rect x="876" y="417.081945" width="64" height="0.0" fill="#e2aa52"/>
+<rect x="876" y="417.081945" width="64" height="0.0" fill="#536d96"/>
+<text x="908" y="407.081945" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">10.6</text>
+<text x="908" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">23 日</text>
+<rect x="986" y="428.719635" width="64" height="15.280365" fill="#009787"/>
+<rect x="986" y="428.719635" width="64" height="0.0" fill="#e2aa52"/>
+<rect x="986" y="428.719635" width="64" height="0.0" fill="#536d96"/>
+<text x="1018" y="418.719635" font-size="16" fill="#192e47" font-weight="600" text-anchor="middle">6.0</text>
+<text x="1018" y="472" font-size="16" fill="#46566d" font-weight="400" text-anchor="middle">24 日</text>
+<text x="38" y="518" font-size="17" fill="#172c45" font-weight="600" text-anchor="start">18 日 17:05 之后未再采到 worker2，22 日 15:00 之后未再采到 worker1。</text>
+<text x="38" y="554" font-size="15" fill="#46566d" font-weight="400" text-anchor="start">每组按整段 12 小时计算平均贡献，退出后的时点计为 0。19、20 日为周末，业务负载存在差异。</text>
+</svg>
